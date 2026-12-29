@@ -128,9 +128,11 @@ export default async function Live({ searchParams }: { searchParams: Promise<{ a
         </section>
       )}
       <p className="mt-6 text-xs text-faint">Read from PayPal at {res.fetchedAt.slice(11, 16)} UTC, refreshed at most once a minute.</p>
-      <NextStep href="/dashboard" action="See everything in the dashboard">
-        Every run, every attack and these live disputes, in one dashboard you can rearrange or add to.
-      </NextStep>
+      {process.env.AG_STUDIO_LICENSE_KEY && (
+        <NextStep href="/dashboard" action="See everything in the dashboard">
+          Every run, every attack and these live disputes, in one dashboard you can rearrange or add to.
+        </NextStep>
+      )}
     </main>
   );
 }

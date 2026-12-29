@@ -1,6 +1,7 @@
 // AG Studio dashboard over Rebuttal's real data: stored agent runs, the committed attack evaluation, and the live
 // PayPal sandbox disputes. Data is read on the server; AG Studio renders it in the browser.
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { dashboardData } from "../../lib/dashboard-data";
 import { getDb } from "../../lib/db/client";
 import { currentPolicy } from "../../lib/policy";
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Rebuttal dashboard" };
 
 export default async function Dashboard() {
+  if (!process.env.AG_STUDIO_LICENSE_KEY) redirect("/desk"); // AG Studio without a licence shows "Trial Period Expired"
   const db = getDb();
   const { policy } = await currentPolicy(db);
   const data = await dashboardData(db, policy);

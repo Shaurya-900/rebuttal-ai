@@ -53,6 +53,7 @@ describe("dispute sync", () => {
       async () => dispute("UNDER_REVIEW", ["self"]));
     expect(next).toBe("2026-11-03T16:49:46Z");
     await pollOnce(db, next, async () => [{ dispute_id: "PP-R-TEST-1" }], async () => dispute("WAITING_FOR_SELLER_RESPONSE", ["self", "provide_evidence"]));
+    await pollOnce(db, next, async () => [{ dispute_id: "PP-R-TEST-1" }], async () => dispute("WAITING_FOR_SELLER_RESPONSE", ["self", "provide_evidence"])); // unchanged: not logged
     expect(await rows("select status from dispute")).toEqual([{ status: "WAITING_FOR_SELLER_RESPONSE" }]);
     expect((await rows("select count(*)::int as n from event_log where kind = 'dispute_synced'"))[0]!.n).toBe(2);
   });

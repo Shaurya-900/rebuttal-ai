@@ -11,7 +11,7 @@ export const metadata = { title: "Rebuttal", description: "A PayPal dispute agen
 
 // The header carries only the story (src/app/flow.tsx). Everything else lives in the footer.
 const MORE = [
-  ["/dashboard", "Dashboard"],
+  ...(process.env.AG_STUDIO_LICENSE_KEY ? ([["/dashboard", "Dashboard"]] as const) : []),
   ["/desk/live", "Live PayPal disputes"],
   ["/desk/policy", "Mira's policy"],
   ["/store", "Sandbox store"],
