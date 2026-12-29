@@ -23,10 +23,15 @@ export async function syncDispute(db: Db, d: PaypalDispute): Promise<void> {
     raw: d as object,
     updatedAt: new Date(),
   };
+  const data = { status: d.status, stage: d.dispute_life_cycle_stage, links: rels(d) };
   await db.transaction(async (tx) => {
     const { id: _id, ...set } = row;
+    // Log changes only: the 30 s poll re-reads unchanged disputes, and /verify downloads the whole log.
+    const r = await tx.execute(sql`select raw from dispute where id = ${d.dispute_id} for update`);
+    const prev = (r as unknown as { rows: { raw: PaypalDispute }[] }).rows[0]?.raw;
+    const same = prev && prev.status === d.status && prev.dispute_life_cycle_stage === d.dispute_life_cycle_stage && String(rels(prev)) === String(rels(d));
     await tx.insert(dispute).values(row).onConflictDoUpdate({ target: dispute.id, set });
-    await tx.insert(eventLog).values({ disputeId: d.dispute_id, kind: "dispute_synced", data: { status: d.status, stage: d.dispute_life_cycle_stage, links: rels(d) } });
+    if (!same) await tx.insert(eventLog).values({ disputeId: d.dispute_id, kind: "dispute_synced", data });
   });
 }
 
